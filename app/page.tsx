@@ -66,6 +66,9 @@ export default function CardBattle() {
   const [isPremiumUser, setIsPremiumUser] = useState(false);
   const [dailyTries, setDailyTries] = useState(DAILY_PLAYS);
   const [progress, setProgress] = useState<Progress | null>(null);
+  // The date is read on the client after mount: rendering it during SSR/prerender would bake in the build date and
+  // mismatch on hydration (React #425/#418).
+  const [day, setDay] = useState('');
   const [muted, setMutedState] = useState(false);
 
   // --- screens / modals ---
@@ -134,6 +137,7 @@ export default function CardBattle() {
     setIsPremiumUser(premiumNow());
     if (!sessionId) verifyEntitlement().then(setIsPremiumUser);
     setProgress(loadProgress());
+    setDay(today());
     return clearTimers;
   }, []);
 
@@ -345,7 +349,7 @@ export default function CardBattle() {
         <section className="sec">
           <div className="sec-head"><h2>Daily Deal</h2><p>One seeded deal for every player today, against Sharp.</p></div>
           <div className="daily">
-            <span className="daily-date">{today()}</span>
+            <span className="daily-date">{day}</span>
             <span className="daily-best">{prog?.dailyBest ? <>Your best <b>{prog.dailyBest}</b></> : 'Not played yet'}</span>
             <button className="btn btn-secondary btn-big" onClick={() => startMatch({ kind: 'daily' })}>
               {prog?.dailyDone === today() ? 'Play it again' : 'Play today’s deal'}
